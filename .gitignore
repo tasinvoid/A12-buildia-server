@@ -1,3 +1,4 @@
 node_modules
 .env
 .vercel
+fb-service-key.json
