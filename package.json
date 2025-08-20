@@ -12,11 +12,20 @@
   "type": "commonjs",
   "dependencies": {
     "cors": "^2.8.5",
-    "dotenv": "^17.2.0",
+    "dotenv": "^17.2.1",
     "express": "^5.1.0",
     "firebase-admin": "^13.4.0",
     "mogodb": "^0.0.1-security",
     "mongodb": "^6.17.0",
+    "nodemailer": "^7.0.5",
     "stripe": "^18.0.0"
-  }
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/tasinvoid/A12-buildia-server.git"
+  },
+  "bugs": {
+    "url": "https://github.com/tasinvoid/A12-buildia-server/issues"
+  },
+  "homepage": "https://github.com/tasinvoid/A12-buildia-server#readme"
 }

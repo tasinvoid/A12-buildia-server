@@ -2,19 +2,30 @@ const { MongoClient, ServerApiVersion, ObjectId } = require("mongodb");
 const express = require("express");
 const cors = require("cors");
 const dotenv = require("dotenv");
-const admin = require("firebase-admin");
-
 dotenv.config();
+const admin = require("firebase-admin");
+const nodemailer = require("nodemailer");
+
+
 const stripe = require("stripe")(process.env.STRIPE_SECRET_KEY);
 const app = express();
 const port = process.env.PORT || 3000;
-const decoded = Buffer.from(process.env.FB_SERVICE_KEY, 'base64').toString('utf8')
-const serviceAccount = JSON.parse(decoded);
+// const decoded = Buffer.from(process.env.FB_SERVICE_KEY, 'base64').toString('utf8')
+// const serviceAccount = JSON.parse(decoded);
+const serviceAccount = require("./fb-service-key.json");
+
 app.use(cors());
 app.use(express.json());
 
 admin.initializeApp({
   credential: admin.credential.cert(serviceAccount),
+});
+const transporter = nodemailer.createTransport({
+  service: "gmail",
+  auth: {
+    user: process.env.MAIL_USER,
+    pass: process.env.GOOGLE_APP_PASSWORD,
+  },
 });
 const uri = `mongodb+srv://${process.env.DB_USER}:${process.env.DB_PASS}@cluster0.mlu0v9d.mongodb.net/?retryWrites=true&w=majority&appName=Cluster0`;
 // Create a MongoClient with a MongoClientOptions object to set the Stable API version
@@ -104,6 +115,26 @@ async function run() {
           .send({ message: "Server error during role verification." });
       }
     };
+    app.post("/send-email", async (req, res) => {
+      const { from, subject, text } = req.body;
+
+      const mailOptions = {
+        from, // Sender address
+        to : process.env.MAIL_USER, // Recipient email from the request body
+        subject, // Subject line
+        text, // Plain text body
+        
+      };
+
+      try {
+        await transporter.sendMail(mailOptions);
+        console.log("Email sent successfully!");
+        res.status(200).json({ message: "Email sent successfully!" });
+      } catch (error) {
+        console.error("Error sending email:", error);
+        res.status(500).json({ message: "Error sending email." });
+      }
+    });
     app.post("/newCoupons", verifyFBToken, verifyAdmin, async (req, res) => {
       // Expecting couponCode, discountValue, validUntil, description, minimumPurchase
       const {
@@ -120,12 +151,6 @@ async function run() {
           message: "Please provide couponCode, discountValue, and validUntil.",
         });
       }
-
-      // You might add more robust validation here, e.g.,
-      // - Check if discountValue is a number within a valid range
-      // - Check if validUntil is a valid date string
-      // - Check if couponCode format is acceptable
-
       try {
         // Optional: Check if a coupon with this code already exists to prevent duplicates
         const existingCoupon = await couponsCollection.findOne({
@@ -679,7 +704,7 @@ async function run() {
     //all payments
     app.get("/allUsersPayments", async (req, res) => {
       const result = await paymentsCollection.find().toArray();
-      console.log('ee');
+      console.log("ee");
       res.send(result);
     });
     //fetch specific user agreement
